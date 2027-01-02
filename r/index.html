@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<!-- Google tag (Analytics) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SQLWB9KJM2"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-SQLWB9KJM2');
+  // evento do Analytics (não quebra nada se o Analytics estiver bloqueado)
+  function ev(nome, params){ try{ gtag('event', nome, Object.assign({transport_type:'beacon'}, params||{})) }catch(e){} }
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Descontoca  ·  abrindo a loja…</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:linear-gradient(160deg,#ff5a1f,#ff9a3d);color:#fff;text-align:center;padding:16px}
+.logo{width:64px;height:64px;margin:0 auto 14px;background:#fff;border-radius:20px;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);font-size:34px;font-weight:800;color:#ff5a1f}
+a{color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo">%</div>
+  <p id="msg">Abrindo a loja… 🛍️</p>
+</main>
+<script>
+// Link curto da Descontoca: /r/nome-do-produto → link de afiliado da planilha (coluna "slug")
+const CSV = "https://plantaoreality.com.br/data/planilha-descontoca.csv";
+
+function parseCSV(txt){
+  const linhas=[];let campo="",linha=[],aspas=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i],n=txt[i+1];
+    if(aspas){if(c==='"'&&n==='"'){campo+='"';i++}else if(c==='"')aspas=false;else campo+=c}
+    else{if(c==='"')aspas=true;else if(c===','){linha.push(campo);campo=""}
+      else if(c==='\n'||c==='\r'){if(c==='\r'&&n==='\n')i++;linha.push(campo);linhas.push(linha);linha=[];campo=""}
+      else campo+=c}}
+  if(campo||linha.length){linha.push(campo);linhas.push(linha)}
+  const cab=linhas.shift().map(h=>h.trim().toLowerCase());
+  return linhas.map(l=>Object.fromEntries(cab.map((h,i)=>[h,(l[i]||"").trim()])));
+}
+
+(async()=>{
+  const slug=decodeURIComponent(location.pathname.replace(/^\/r\/?/,"").replace(/\/$/,"")).toLowerCase();
+  try{
+    const r=await fetch(CSV+(CSV.includes("?")?"&":"?")+"t="+Date.now());
+    const p=parseCSV(await r.text()).find(x=>(x.slug||"").toLowerCase()===slug && /^https?:\/\//.test(x.link));
+    if(p){ ev("clique_produto",{produto:(p.nome||"").slice(0,100),loja:p.plataforma||"",categoria:p.categoria||"",origem:"grupo"}); setTimeout(()=>location.replace(p.link),250); return }
+  }catch(e){}
+  // não achou: manda pra busca do site
+  const busca=slug.replace(/-(tt|ml|sh|az|ep|lj)(-\d+)?$/,"").replace(/-/g," ");
+  document.getElementById("msg").innerHTML='Esse link expirou 😕<br><a href="/'+(busca?'?q='+encodeURIComponent(busca):'')+'">Ver achadinhos parecidos</a>';
+  setTimeout(()=>location.replace("/"+(busca?"?q="+encodeURIComponent(busca):"")),2500);
+})();
+</script>
+</body>
+</html>
